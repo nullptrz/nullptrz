@@ -1,122 +1,84 @@
-<!-- nullptrz · profile README · theme: zen terminal -->
+<!-- nullptrz · profile README · every image here is rendered by scripts/render.py -->
 
-<br/>
+<a href="https://ahusun.dev"><img src="assets/banner.svg" width="100%" alt="Ali Ahsan Saeed: a waveform of the last year of contributions"/></a>
 
-```text
-███╗   ██╗██╗   ██╗██╗     ██╗     ██████╗ ████████╗██████╗ ███████╗
-████╗  ██║██║   ██║██║     ██║     ██╔══██╗╚══██╔══╝██╔══██╗╚══███╔╝
-██╔██╗ ██║██║   ██║██║     ██║     ██████╔╝   ██║   ██████╔╝  ███╔╝
-██║╚██╗██║██║   ██║██║     ██║     ██╔═══╝    ██║   ██╔══██╗ ███╔╝
-██║ ╚████║╚██████╔╝███████╗███████╗██║        ██║   ██║  ██║███████╗
-╚═╝  ╚═══╝ ╚═════╝ ╚══════╝╚══════╝╚═╝        ╚═╝   ╚═╝  ╚═╝╚══════╝
-```
+<p align="center"><sub>↑ not a stock image: the waveform is my last year of GitHub contributions, redrawn every six hours.</sub></p>
 
 <p align="center">
-  <a href="https://ahusun.dev"><img src="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=500&size=18&duration=2800&pause=1200&color=7EE787&center=true&vCenter=true&width=560&lines=%3E+build+products+that+people+love;%3E+fully+agentic+software+development;%3E+proving+AI-written+code+correct;%3E+shipping+from+the+Maldives" alt="build products that people love"/></a>
+  <a href="https://ahusun.dev"><img src="assets/chip-web.svg" height="36" alt="ahusun.dev"/></a>
+  <a href="https://github.com/seastackmv"><img src="assets/chip-wave.svg" height="36" alt="seastack on GitHub"/></a>
+  <a href="https://x.com/nullptrz"><img src="assets/chip-x.svg" height="36" alt="@nullptrz on X"/></a>
+  <a href="https://unsplash.com/s/photos/maldives"><img src="assets/chip-camera.svg" height="36" alt="photos of the Maldives"/></a>
 </p>
 
-<p align="center">
-  <a href="https://ahusun.dev"><code>ahusun.dev</code></a>
-  &nbsp;·&nbsp;
-  <a href="https://github.com/seastackmv"><code>@seastackmv</code></a>
-  &nbsp;·&nbsp;
-  <a href="https://unsplash.com/s/photos/maldives"><code>maldives</code></a>
-</p>
+<a href="https://ahusun.dev">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/hero-dark.svg"/>
+    <img src="assets/hero-light.svg" width="100%" alt="neofetch-style card with an ASCII portrait and live GitHub stats"/>
+  </picture>
+</a>
 
-<br/>
+### Hey, I'm Ali
 
-### `~/whoami`
+I'm a software and AI engineer from the Maldives. I build end to end: foundation libraries, platforms,
+and the products on top of them. Most of that code is now written by AI agents I direct, and my PhD is
+about proving that what those agents write is actually correct.
 
-```text
-$ whoami
-ali ahsan saeed
-software & ai engineer · phd researcher · building at seastack
+One rule above the rest: **build products that people love.**
 
-$ cat ~/.motto
-build products that people love.
-```
+<a href="https://github.com/nullptrz"><img src="assets/divider.svg" width="100%" alt=""/></a>
 
-### `~/agentic`
+### 01 · now
 
-```text
-$ cat ~/agentic/README
-fully agentic software development, practised as a discipline.
-agents turn intent into reliable software. i keep the waste out.
+<a href="https://ahusun.dev"><img src="assets/now.svg" width="100%" alt="Currently: shipping Seastack libraries, a PhD on verified AI rewrites, fully agentic development"/></a>
 
-  01  context is a budget       every token should buy signal
-  02  agents propose            machines verify: types, tests, simulation, proofs
-  03  deterministic rails       durable workflows, idempotent effects, replays
-  04  small diffs, hard gates   reviewable in minutes, not hours
-  05  humans own the why        agents handle the how
+### 02 · agentic engineering
 
-# agency > intelligence
-```
+I've gone all in on fully agentic software development. Agents turn intent into shipped software,
+machines check the work, and every token has to earn its place.
 
-### `~/seastack`
+<a href="https://github.com/nullptrz">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/agentic-dark.svg"/>
+    <img src="assets/agentic-light.svg" width="100%" alt="Pipeline: intent, agents, verification gates, ship"/>
+  </picture>
+</a>
+
+### 03 · seastack
 
 Most of my work lives in [@seastackmv](https://github.com/seastackmv), a software studio in the Maldives.
-Underneath the products sits a set of foundation libraries I've built:
+Under the products sits a set of foundation libraries I've built for .NET and TypeScript:
 
-```text
-$ tree ~/seastack/libs
-~/seastack/libs
-├── runtime
-│   ├── Seastack.Workflows       durable workflow engine · .NET + TS · Postgres
-│   ├── Seastack.Reliability     outbox · inbox dedup · idempotency keys · leases
-│   ├── Seastack.Supervision     Erlang/OTP-style supervision trees for .NET
-│   └── Seastack.FlightRecorder  wait-free per-processor flight recorder
-├── correctness
-│   ├── Seastack.Simulation      deterministic simulation testing · fault injection
-│   ├── Seastack.Mutator         fast IL-level mutation testing
-│   └── Seastack.Diagnostics     diagnostics with ANSI · SARIF · GitHub renderers
-├── data
-│   ├── Seastack.Sql             injection-safe SQL · Roslyn .sql generator
-│   ├── Seastack.Rules           typed CEL-like expressions · partial evaluation
-│   ├── Seastack.Auth            tenant-scoped Cedar + ReBAC · SQL pushdown
-│   └── Seastack.Values          typed values · canonical wire codec (C# + TS)
-└── frontend
-    ├── ui-svelte                Svelte 5 component library
-    ├── tideform                 runes-native forms and wizards · RFC 9457
-    ├── stk                      AI-friendly Flutter scaffolding CLI
-    └── efaas-react              React wrapper for eFaas national SSO
+<a href="https://github.com/seastackmv">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/seastack-dark.svg"/>
+    <img src="assets/seastack-light.svg" width="100%" alt="Periodic table of 15 Seastack libraries"/>
+  </picture>
+</a>
 
-15 libraries · private for now
-```
+### 04 · research
 
-### `~/research`
+My PhD, at a very high level. Details will follow when the papers land.
 
-```text
-$ cat ~/phd/abstract.txt
-ai agents now rewrite legacy systems faster than anyone can review them.
-my thesis asks how to prove a rewrite still does exactly what the old
-system did, even when the old system never came with a specification.
+<a href="https://ahusun.dev"><img src="assets/research.svg" width="100%" alt="Research sketch: proving an agent's rewrite of a legacy system behaves exactly like the original"/></a>
 
-    internals may change.  behaviour is conserved.  Δ = 0
+### 05 · stack
 
-$ ls ~/phd/topics
-formal-verification  neuro-symbolic-ai  program-equivalence  llm-agents
+<a href="https://github.com/nullptrz?tab=repositories">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/stack-dark.svg"/>
+    <img src="assets/stack-light.svg" width="100%" alt="Languages, frameworks, data and environment"/>
+  </picture>
+</a>
 
-$ ls ~/phd/papers
-(in the pipeline)
-```
-
-### `~/stack`
-
-```text
-$ cat ~/.stack
-lang    c#  typescript  dart  elixir  rust  swift  python
-build   .net  sveltekit  astro  react  flutter  postgres
-env     arch linux  fish  github actions  cloudflare
-```
-
-### `~/signal`
+### 06 · signal
 
 <p align="center">
   <a href="https://github.com/nullptrz?tab=repositories"><img src="./profile-summary-card-output/github_dark/0-profile-details.svg" width="88%" alt="profile and contributions"/></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/nullptrz"><img src="https://streak-stats.demolab.com?user=nullptrz&background=0D1117&border=30363D&stroke=30363D&ring=7EE787&fire=7EE787&currStreakNum=E6EDF3&sideNums=E6EDF3&currStreakLabel=7EE787&sideLabels=8B949E&dates=8B949E" width="88%" alt="contribution streak"/></a>
+  <a href="https://github.com/nullptrz"><img src="https://streak-stats.demolab.com?user=nullptrz&background=0D1117&border=30363D&stroke=30363D&ring=79C0FF&fire=FFA657&currStreakNum=E6EDF3&sideNums=E6EDF3&currStreakLabel=FFA657&sideLabels=8B949E&dates=8B949E" width="88%" alt="contribution streak"/></a>
 </p>
 
 <p align="center">
@@ -129,6 +91,6 @@ env     arch linux  fish  github actions  cloudflare
   </a>
 </p>
 
-<br/>
+<a href="https://github.com/nullptrz"><img src="assets/divider.svg" width="100%" alt=""/></a>
 
-<p align="center"><sub><code>// made in the maldives</code></sub></p>
+<p align="center"><i>Let the agents do the typing, let the machines do the checking,<br/>and spend the human part on building something people love.</i></p>
