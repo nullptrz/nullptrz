@@ -2,7 +2,7 @@
 """Render the nullptrz profile artwork into assets/*.svg.
 
 Runs in GitHub Actions (.github/workflows/render.yml) every few hours so the
-stats in the hero card stay fresh. Needs: pillow, fonttools, brotli and the
+banner waveform and uptime stay fresh. Needs: fonttools, brotli and the
 @fontsource/jetbrains-mono + @fontsource/caveat npm packages for the fonts.
 """
 import base64, colorsys, datetime as dt, html, io, json, os, urllib.request
@@ -141,58 +141,43 @@ def uptime(created):
     return f"{y} years, {m} months, {days} days"
 
 
-def load_avatar():
-    from PIL import Image
-    local = os.environ.get("AVATAR")
-    if local:
-        return Image.open(local).convert("RGB")
-    raw = urllib.request.urlopen(f"https://github.com/{USER}.png?size=400", timeout=30).read()
-    return Image.open(io.BytesIO(raw)).convert("RGB")
-
-
 # ── hero: ascii portrait + neofetch ────────────────────────────────────────
-RAMP = " .'\x60^,:;Il!i~+_-?][}{1)(|/tfjrxnuvczXYUJCLQ0OZmwqpdbkhao*#MW&8%B@$"
-COLS, ROWS, CW, LH = 64, 40, 6.0, 12.0
+ROWS, FS, LH = 50, 8, 9.6   # portrait grid: 80 x 50 cells of 4.8 x 9.6 px
 
 
 def portrait(p, dark):
-    from PIL import Image, ImageEnhance, ImageOps
-    im = load_avatar()
-    w, h = im.size
-    im = im.crop((int(w * 0.22), 0, int(w * 0.78), int(h * 0.70)))   # head and shoulders
-    im = ImageEnhance.Contrast(im).enhance(1.45)
-    small = im.resize((COLS, ROWS), Image.LANCZOS)
-    gray = ImageOps.autocontrast(ImageOps.grayscale(small), cutoff=1)
-    tinted = Image.new("RGB", small.size)
-    for y in range(ROWS):
-        for x in range(COLS):
-            r, g, b = (c / 255 for c in small.getpixel((x, y)))
-            hh, ss, vv = colorsys.rgb_to_hsv(r, g, b)
-            vv = 0.40 + 0.60 * vv if dark else 0.08 + 0.50 * vv
-            r, g, b = colorsys.hsv_to_rgb(hh, min(1, ss * 1.3), vv)
-            tinted.putpixel((x, y), (int(r * 255), int(g * 255), int(b * 255)))
-    q = tinted.quantize(24, method=Image.Quantize.MEDIANCUT)
-    pal = q.getpalette()[: 24 * 3]
-    css = "".join(".p%d{fill:#%02x%02x%02x}" % (i, *pal[i * 3: i * 3 + 3]) for i in range(24))
-    rows = []
-    for y in range(ROWS):
+    """Colour ASCII portrait from scripts/portrait.txt (see that file for the format)."""
+    rows_txt = (ROOT / "scripts" / "portrait.txt").read_text(encoding="utf-8").splitlines()
+    cols, rows = map(int, rows_txt[1].split())
+    pal = rows_txt[2].split()
+    chars = [r[1:-1] for r in rows_txt[3:3 + rows]]
+    idx = rows_txt[3 + rows:3 + 2 * rows]
+    b32 = "0123456789abcdefghijklmnopqrstuv"
+    css = ""
+    for i, hx in enumerate(pal):
+        r, g, b = (int(hx[j:j + 2], 16) / 255 for j in (0, 2, 4))
+        hh, ss, vv = colorsys.rgb_to_hsv(r, g, b)
+        vv = 0.45 + 0.55 * vv if dark else 0.10 + 0.50 * vv
+        r, g, b = colorsys.hsv_to_rgb(hh, min(1, ss * 1.2), vv)
+        css += ".p%d{fill:#%02x%02x%02x}" % (i, int(r * 255), int(g * 255), int(b * 255))
+    out = []
+    for y in range(rows):
         spans, run, cur = [], "", None
-        for x in range(COLS):
-            v = gray.getpixel((x, y)) / 255
-            ch = " " if v < 0.06 else RAMP[min(len(RAMP) - 1, int((0.12 + 0.88 * v) * (len(RAMP) - 1)))]
-            c = q.getpixel((x, y))
+        for x in range(cols):
+            k = idx[y][x]
+            c = None if k == "." else b32.index(k)
             if c != cur and run:
-                spans.append(f'<tspan class="p{cur}">{esc(run)}</tspan>')
+                spans.append(f'<tspan class="p{cur}">{esc(run)}</tspan>' if cur is not None else esc(run))
                 run = ""
             cur = c
-            run += ch
-        spans.append(f'<tspan class="p{cur}">{esc(run)}</tspan>')
-        rows.append(f'<text x="28" y="{66 + y * LH:.0f}" xml:space="preserve">{"".join(spans)}</text>')
-    return f'<style>{css}</style><g class="m" font-size="10">{"".join(rows)}</g>'
+            run += chars[y][x]
+        spans.append(f'<tspan class="p{cur}">{esc(run)}</tspan>' if cur is not None else esc(run))
+        out.append(f'<text x="28" y="{62 + y * LH:.1f}" xml:space="preserve">{"".join(spans)}</text>')
+    return f'<style>{css}</style><g class="m" font-size="{FS}">{"".join(out)}</g>'
 
 
 def hero(p, dark, s):
-    x0, y0, lh, width = 432, 70, 20.6, 62
+    x0, lh, width = 432, 23.5, 62
     lines = []
 
     def kv(k, v, kc="key", vc="val"):
@@ -219,24 +204,13 @@ def hero(p, dark, s):
     header("- Contact")
     kv("Web", "ahusun.dev")
     kv("GitHub", "@nullptrz · @seastackmv")
-    kv("X", "@nullptrz")
-    lines.append([])
-    header("- GitHub Stats")
-    a = f"{s['repos']} {{Contributed: {s['contributed']}}}"
-    b = f"{s['stars']}"
-    lines.append([(". ", "dim"), ("Repos", "key"), (": ", "muted"), ("." * (29 - len(a) - 9) + " ", "dim"),
-                  (a, "val"), (" | ", "muted"), ("Stars", "key"), (": ", "muted"),
-                  ("." * (width - 29 - len(b) - 11) + " ", "dim"), (b, "val")])
-    c = f"{s['contributions']:,}"
-    d = f"{s['followers']}"
-    lines.append([(". ", "dim"), ("Contribs", "key"), (": ", "muted"), ("." * (29 - len(c) - 12) + " ", "dim"),
-                  (c, "val"), (" | ", "muted"), ("Followers", "key"), (": ", "muted"),
-                  ("." * (width - 29 - len(d) - 15) + " ", "dim"), (d, "val")])
+    kv("X", "@0xAL1AS")
+    y0 = 62 + (ROWS * LH - (len(lines) - 1) * lh) / 2 + 2
     out = []
     for i, ln in enumerate(lines):
         spans = "".join(f'<tspan fill="{p[c]}">{esc(t)}</tspan>' for t, c in ln)
         out.append(f'<text x="{x0}" y="{y0 + i * lh:.1f}" xml:space="preserve">{spans}</text>')
-    h = 66 + ROWS * LH + 14
+    h = 62 + ROWS * LH + 18
     body = portrait(p, dark) + f'<g class="m" font-size="14">{"".join(out)}</g>'
     return svg(W, int(h), window(p, h, f"{USER}@seastack: ~ — neofetch", body, "hw"),
                "Ali Ahsan Saeed — neofetch-style profile card")
@@ -245,10 +219,10 @@ def hero(p, dark, s):
 # ── now: taped paper note ──────────────────────────────────────────────────
 def now():
     k, h = PAPER, 250
-    items = [("shipping", "Seastack's foundation libraries for .NET and TypeScript"),
-             ("researching", "a PhD on proving AI rewrites of legacy code correct"),
-             ("practising", "fully agentic development: more product, fewer tokens"),
-             ("building", "products that people love, from the Maldives")]
+    items = [("building", "foundation libraries for .NET and TypeScript at Seastack"),
+             ("researching", "how to prove that AI-rewritten legacy code is correct"),
+             ("shipping", "with AI agents end to end, with as few wasted tokens as possible"),
+             ("aiming for", "one thing above all: products that people love")]
     rows = ""
     for i, (verb, rest) in enumerate(items):
         y = 116 + i * 30
@@ -532,7 +506,7 @@ ICONS = {
     "camera": '<rect x="9.5" y="13" width="17" height="12" rx="2.5" fill="none" stroke="{c}" stroke-width="1.6"/><circle cx="18" cy="19" r="3.4" fill="none" stroke="{c}" stroke-width="1.6"/><rect x="14" y="10.5" width="8" height="3" rx="1" fill="{c}"/>',
 }
 CHIPS = [("web", "ahusun.dev", "#79c0ff"), ("wave", "seastack", "#56d4dd"),
-         ("x", "@nullptrz", "#e6edf3"), ("camera", "maldives", "#ffa657")]
+         ("x", "@0xAL1AS", "#e6edf3"), ("camera", "maldives", "#ffa657")]
 
 
 def chip(icon, label, color):
